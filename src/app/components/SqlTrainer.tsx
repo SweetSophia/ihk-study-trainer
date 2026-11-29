@@ -48,6 +48,9 @@ export default function SqlTrainer({ accessHash, onCorrect, onIncorrect }: SqlTr
   const [isValidating, setIsValidating] = useState(false);
   const generation = useRef(0);
   const inFlight = useRef(false);
+  // State drives the button. The ref guards duplicate grading immediately,
+  // even before React has committed the disabled button.
+  const [isCompleted, setIsCompleted] = useState(false);
   const completed = useRef(false);
   const mounted = useRef(true);
   useEffect(() => {
@@ -71,6 +74,7 @@ export default function SqlTrainer({ accessHash, onCorrect, onIncorrect }: SqlTr
           setExercise({ value: newExercise, accessHash });
           setUserQuery('');
           completed.current = false;
+          setIsCompleted(false);
           setFeedback(null);
         }
       } catch (error: unknown) {
@@ -115,6 +119,7 @@ export default function SqlTrainer({ accessHash, onCorrect, onIncorrect }: SqlTr
       });
       if (result.correct) {
         completed.current = true;
+        setIsCompleted(true);
         onCorrect?.();
       } else {
         onIncorrect?.();
@@ -221,7 +226,7 @@ export default function SqlTrainer({ accessHash, onCorrect, onIncorrect }: SqlTr
           <div className="flex items-center gap-4">
             <button
               onClick={validateAnswer}
-              disabled={!userQuery.trim() || isPending || isValidating || completed.current}
+              disabled={!userQuery.trim() || isPending || isValidating || isCompleted}
               className="flex items-center gap-2 px-5 py-2.5 bg-action hover:bg-action-hover disabled:bg-subtle disabled:text-muted disabled:border-line disabled:hover:bg-subtle disabled:hover:text-muted disabled:cursor-not-allowed text-onaction font-semibold rounded-lg transition-colors"
             >
               <Play className="w-4 h-4" />
