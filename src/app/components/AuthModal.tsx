@@ -77,6 +77,7 @@ export default function AuthModal({ isOpen, onClose, onLogin, onRegister, fallba
   useLayoutEffect(()=>{
     if(!isOpen)return;
     const trigger=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    const fallback=fallbackFocusRef?.current;
     const contain=(event:FocusEvent)=>{
       if(dialog.current&&event.target instanceof Node&&!dialog.current.contains(event.target)){
         (dialog.current.querySelector<HTMLElement>('input:not(:disabled)')??closeButton.current)?.focus();
@@ -86,7 +87,7 @@ export default function AuthModal({ isOpen, onClose, onLogin, onRegister, fallba
     return ()=>{
       document.removeEventListener('focusin',contain);
       // Successful login replaces its opener; return to the stable page title.
-      const target=trigger?.isConnected&&trigger!==document.body&&trigger!==document.documentElement?trigger:fallbackFocusRef?.current;
+      const target=trigger?.isConnected&&trigger!==document.body&&trigger!==document.documentElement?trigger:fallback;
       target?.focus();
     };
   },[isOpen,fallbackFocusRef]);
@@ -103,9 +104,11 @@ export default function AuthModal({ isOpen, onClose, onLogin, onRegister, fallba
   /** True for ~3s after a paste, so the "Eingefügt" hint is visible. */
   const [pasteHint, setPasteHint] = useState(false);
 
-  useEffect(() => {
-    const generationRef = viewVersion;
-    ++generationRef.current;
+  // Reset the transient view before it is shown, without dropping an in-flight
+  // request or a code already created by registration.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setMode('select');
       setInputHash('');
@@ -113,6 +116,11 @@ export default function AuthModal({ isOpen, onClose, onLogin, onRegister, fallba
       setCopied(false);
       setPasteHint(false);
     }
+  }
+
+  useLayoutEffect(() => {
+    const generationRef = viewVersion;
+    ++generationRef.current;
     return () => { ++generationRef.current; };
   }, [isOpen]);
 
