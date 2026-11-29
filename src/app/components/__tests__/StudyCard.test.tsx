@@ -276,12 +276,14 @@ describe('post-check calculation guidance', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Richtig!');
     expect(screen.queryByRole('region', { name: 'Hinweise zur Kalkulation' })).not.toBeInTheDocument();
   });
-  it('never commits hints for a new question using the previous question answers before passive reset', async () => {
+  it('never commits the previous answers or hints with a new question', async () => {
     const committedHints: string[] = [];
+    const committedAnswers: string[] = [];
     function Probe({ question }: { question: Question }) {
       useLayoutEffect(() => {
         if (question.id === 'next-question-commit') {
           committedHints.push(screen.queryByRole('region', { name: 'Hinweise zur Kalkulation' })?.textContent ?? '');
+          committedAnswers.push((screen.getByLabelText('Lieferskonto') as HTMLInputElement).value);
         }
       }, [question.id]);
       return <StudyCard question={question} onCheckAnswer={answers => validateQuestionAnswers(question, answers)} onNextQuestion={noNextQuestion} />;
@@ -297,6 +299,7 @@ describe('post-check calculation guidance', () => {
       calculationLearning: { rows: [{ valueKey: 'skonto', hint: 'Neue Aufgabe: andere Prozentbasis.' }] } };
     rerender(<Probe question={next} />);
     expect(committedHints).toEqual(['']);
+    expect(committedAnswers).toEqual(['']);
     expect(screen.queryByRole('region', { name: 'Hinweise zur Kalkulation' })).not.toBeInTheDocument();
   });
 });

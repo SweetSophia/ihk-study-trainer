@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type MutableRefObject, type Ref } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type MutableRefObject, type Ref } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Check,
@@ -47,6 +47,18 @@ function readChangelogDismissed(): boolean {
   }
 }
 
+function subscribeToChangelogDismissal(onChange: () => void) {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === CHANGELOG_DISMISSED_KEY) onChange();
+  };
+  window.addEventListener('storage', handleStorage);
+  return () => window.removeEventListener('storage', handleStorage);
+}
+
+function getServerChangelogDismissal() {
+  return false;
+}
+
 function writeChangelogDismissed(value: boolean) {
   if (typeof window === 'undefined') return;
   try {
@@ -87,21 +99,27 @@ function useAutoFocusFirst<T extends HTMLElement>(
 
 export default function StudyCard({ question, onCheckAnswer, onNextQuestion, autoFocusAnswers = true, shortcutsActive = true, onSolutionReveal, nextLabel = 'Nächste Frage', showSkip = true }: StudyCardProps) {
   const controlId = useId();
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const questionId = question?.id ?? null;
+  const dragOrder = question?.dragOrder;
+  const [answers, setAnswers] = useState<Record<string, string>>((): Record<string, string> =>
+    dragOrder ? { order: dragOrder.items.join(',') } : {},
+  );
   const [showSolution, setShowSolution] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [checked, setChecked] = useState(false);
   // Welcome-state changelog
-  const [changelogDismissed, setChangelogDismissed] = useState(false);
+  const storedDismissal = useSyncExternalStore(
+    subscribeToChangelogDismissal,
+    readChangelogDismissed,
+    getServerChangelogDismissal,
+  );
+  // Keep this session's choice even when the browser denies storage writes.
+  const [dismissalOverride, setDismissalOverride] = useState<boolean | null>(null);
+  const changelogDismissed = dismissalOverride ?? storedDismissal;
   const [changelogOpen, setChangelogOpen] = useState(false);
   // Stepped solution reveal — start with step 1 visible.
   const [revealedSteps, setRevealedSteps] = useState(1);
   const [gradedQuestionId, setGradedQuestionId] = useState<string | null>(null);
-
-  // Read dismissal state once on mount (client component — window is safe).
-  useEffect(() => {
-    setChangelogDismissed(readChangelogDismissed());
-  }, []);
 
   // Celebrate the first correct answer of the session. The "once per session"
   // guard lives inside `fireFirstCorrectConfetti` (sessionStorage) so a refresh
@@ -112,24 +130,18 @@ export default function StudyCard({ question, onCheckAnswer, onNextQuestion, aut
     }
   }, [isCorrect]);
 
-  // Reset the transient answer state whenever the question changes so the
-  // card looks fresh and the previous feedback doesn't bleed through.
-  // For drag-order exercises we also seed `answers.order` with the initial
-  // shuffled items so `allAnswered` is immediately true and the "Antwort
-  // prüfen" button enables. DragOrderExercise then keeps `answers.order`
-  // in sync on every reorder.
-  const questionId = question?.id ?? null;
-  useEffect(() => {
-    const seed: Record<string, string> = question?.dragOrder
-      ? { order: question.dragOrder.items.join(',') }
-      : {};
-    setAnswers(seed);
+  // Reset before committing a different question, including the initial
+  // shuffled order so a drag-order answer can be checked without moving items.
+  const [previousQuestion, setPreviousQuestion] = useState({ id: questionId, dragOrder });
+  if (previousQuestion.id !== questionId || previousQuestion.dragOrder !== dragOrder) {
+    setPreviousQuestion({ id: questionId, dragOrder });
+    setAnswers(dragOrder ? { order: dragOrder.items.join(',') } : {});
     setShowSolution(false);
     setIsCorrect(null);
     setChecked(false);
     setGradedQuestionId(null);
     setRevealedSteps(1);
-  }, [questionId, question?.dragOrder]);
+  }
 
   // Stable callback for DragOrderExercise. Kept stable so future child
   // effects can safely include it in their dep array.
@@ -217,13 +229,13 @@ export default function StudyCard({ question, onCheckAnswer, onNextQuestion, aut
   };
 
   const dismissChangelog = () => {
-    setChangelogDismissed(true);
+    setDismissalOverride(true);
     setChangelogOpen(false);
     writeChangelogDismissed(true);
   };
 
   const reopenChangelog = () => {
-    setChangelogDismissed(false);
+    setDismissalOverride(false);
     setChangelogOpen(true);
     writeChangelogDismissed(false);
   };

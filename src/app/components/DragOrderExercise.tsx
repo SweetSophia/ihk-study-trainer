@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   DndContext,
   KeyboardSensor,
@@ -169,10 +169,13 @@ export default function DragOrderExercise({
   const [order, setOrder] = useState<string[]>(items);
   const instructionsId = useId();
 
-  // If the parent swaps to a new question (different items), reset the order.
-  useEffect(() => {
+  // The same items array denotes the current exercise; do not briefly render
+  // its previous order when the parent supplies a different one.
+  const [previousItems, setPreviousItems] = useState(items);
+  if (previousItems !== items) {
+    setPreviousItems(items);
     setOrder(items);
-  }, [items]);
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
