@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE_NAME, SITE_TAGLINE } from "./lib/branding";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { Shield, User, LogOut, GraduationCap } from 'lucide-react';
 import StudyCard from './components/StudyCard';
@@ -332,15 +333,15 @@ export default function Home() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-accent-soft rounded-lg">
+              <div className="shrink-0 p-2 bg-accent-soft rounded-lg">
                 <Shield className="w-6 h-6 text-accent" />
               </div>
               <div>
                 <h1 ref={pageTitle} tabIndex={-1} className="text-lg sm:text-xl font-bold text-ink">
-                  IHK Study Trainer
+                  {SITE_NAME}
                 </h1>
-                <p className="text-xs text-muted hidden sm:block">
-                  Fachinformatiker Systemintegration
+                <p className="text-xs text-muted">
+                  {SITE_TAGLINE}
                 </p>
               </div>
             </div>
@@ -501,7 +502,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-sm text-muted">
-              IHK Study Trainer © {new Date().getFullYear()}
+              {SITE_NAME} © {new Date().getFullYear()}
             </p>
             <p className="text-xs text-muted">
               Für die IHK-Prüfung zum Fachinformatiker Systemintegration

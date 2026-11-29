@@ -1,10 +1,12 @@
-# IHK Study Trainer
+# Fachinformatiker Lernplattform
 
 Interaktiver Lernassistent für die IHK-Prüfung zum **Fachinformatiker Systemintegration**.
 
 Die App bündelt klassische FiSi-Rechenthemen, Netzwerktechnik, Linux- und Cloud-Grundlagen, kaufmännische Kalkulation sowie acht zusammenhängende AP2-Szenarien und einen SQL-Trainer in einer Oberfläche mit Schritt-für-Schritt-Lösungen und Fortschritts-Tracking.
 
-🔗 **Live URL**: https://ihk-study-trainer.vercel.app
+🔗 **Live-URL**: https://fachinformatiker-lernplattform.vercel.app
+
+Die [bisherige Adresse](https://ihk-study-trainer.vercel.app) bleibt ohne Weiterleitung erreichbar. Lokal gespeicherter Lernfortschritt und Browsereinstellungen bleiben an die jeweilige Adresse gebunden und werden nicht automatisch übertragen.
 
 > Die AP2-Szenarien sind eigene Übungen mit Schwerpunkt Baden-Württemberg, keine Original-Prüfungsaufgaben und kein offiziell von der IHK bestätigtes Angebot.
 
@@ -142,8 +144,8 @@ Aktuell liegen im Repository keine gepflegten Produkt-Screenshots. Die **Live-De
 
 ```bash
 # Repository klonen
-git clone https://github.com/SweetSophia/ihk-study-trainer.git
-cd ihk-study-trainer
+git clone https://github.com/SweetSophia/fachinformatiker-lernplattform.git
+cd fachinformatiker-lernplattform
 
 # Dependencies installieren
 npm ci
@@ -259,4 +261,4 @@ Vercel erstellt für Pull Requests eine Vorschau und nach Änderungen auf `main`
 
 MIT License - Feel free to use and modify!
 
-![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/SweetSophia/ihk-study-trainer?utm_source=oss&utm_medium=github&utm_campaign=SweetSophia%2Fihk-study-trainer&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
+![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/SweetSophia/fachinformatiker-lernplattform?utm_source=oss&utm_medium=github&utm_campaign=SweetSophia%2Ffachinformatiker-lernplattform&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)

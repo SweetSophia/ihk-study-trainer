@@ -1,3 +1,4 @@
+import { SITE_NAME } from "./lib/branding";
 import Link from 'next/link';
 import { Shield, Home, SearchX } from 'lucide-react';
 
@@ -19,7 +20,7 @@ export default function NotFound() {
             <Shield className="w-6 h-6 text-emerald-400" />
           </div>
           <span className="text-sm font-medium text-slate-400 uppercase tracking-[0.2em]">
-            IHK Study Trainer
+            {SITE_NAME}
           </span>
         </div>
 
