@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE_NAME } from "./lib/branding";
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Shield, RotateCcw, Home, AlertTriangle } from 'lucide-react';
@@ -33,7 +34,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             <Shield className="w-6 h-6 text-emerald-400" />
           </div>
           <span className="text-sm font-medium text-slate-400 uppercase tracking-[0.2em]">
-            IHK Study Trainer
+            {SITE_NAME}
           </span>
         </div>
 
