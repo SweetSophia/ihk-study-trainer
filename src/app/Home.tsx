@@ -332,11 +332,11 @@ export default function Home() {
       <header data-study-chrome className="relative lg:sticky top-0 z-40 border-b border-line bg-canvas backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 max-w-full items-center gap-3">
               <div className="shrink-0 p-2 bg-accent-soft rounded-lg">
                 <Shield className="w-6 h-6 text-accent" />
               </div>
-              <div>
+              <div className="min-w-0 wrap-anywhere">
                 <h1 ref={pageTitle} tabIndex={-1} className="text-lg sm:text-xl font-bold text-ink">
                   {SITE_NAME}
                 </h1>
